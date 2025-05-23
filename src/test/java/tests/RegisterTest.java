@@ -54,7 +54,7 @@ public class RegisterTest extends BaseTest {
         String firstName = "Test";
         String middleName = "User";
         String lastName = "Automation";
-        String existingEmail = "edisonzyberaj@gmail.com";
+        String existingEmail = "edisonzyberaj111@gmail.com";
         String password = "Test@123";
 
         registerPage.fillRegistrationForm(

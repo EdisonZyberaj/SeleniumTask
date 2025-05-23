@@ -1,5 +1,6 @@
 package pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -30,6 +31,7 @@ public class ProductDetailsPage extends BasePage {
         super(driver);
         javaScriptUtils = new JavaScriptUtils(driver);
         wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(6));
         PageFactory.initElements(driver, this);
     }
 
@@ -47,11 +49,21 @@ public class ProductDetailsPage extends BasePage {
 
     public void selectFirstAvailableSize() {
         try {
+            wait.until(ExpectedConditions.visibilityOf(addToCartButton));
             if (!sizeOptions.isEmpty()) {
                 for (WebElement size : sizeOptions) {
+                    // marrim prindin e size
+                    WebElement parentLi = size.findElement(By.xpath(".."));
+                    String liClass = parentLi.getAttribute("class");
+                    if (liClass != null && liClass.contains("not-available")) {
+                        System.out.println("Skipping unavailable size: " + size.getAttribute("title"));
+                        continue;
+                    }
+
                     if (size.isDisplayed() && size.isEnabled()) {
                         javaScriptUtils.scrollToElement(size);
                         click(size);
+                        System.out.println("Selected available size: " + size.getAttribute("title"));
                         break;
                     }
                 }

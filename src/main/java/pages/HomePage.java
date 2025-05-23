@@ -62,6 +62,7 @@ public class HomePage extends BasePage {
         super(driver);
         PageFactory.initElements(driver, this);
         wait = new WebDriverWait(driver, Duration.ofSeconds(4));
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
         actions = new Actions(driver);
         javaScriptUtils  = new JavaScriptUtils(driver);
     }
@@ -93,7 +94,7 @@ public class HomePage extends BasePage {
             click(accountWishlistLink);
             return new WishlistPage(driver);
         } catch (Exception e) {
-            System.err.println("Error navigating to wishlist: " + e.getMessage());
+            System.err.println(" " );
             return new WishlistPage(driver);
         }
     }
@@ -103,7 +104,6 @@ public class HomePage extends BasePage {
             click(cartButton);
             return new ShoppingCartPage(driver);
         } catch (Exception e) {
-            System.err.println("Error navigating to cart: " + e.getMessage());
             driver.get("https://ecommerce.tealiumdemo.com/checkout/cart/");
             return new ShoppingCartPage(driver);
         }
@@ -140,9 +140,6 @@ public class HomePage extends BasePage {
             System.err.println("Error checking wishlist count: " + e.getMessage());
             return false;
         }
-    }
-    public void clickAccount() {
-        click(accountButton);
     }
 
 }

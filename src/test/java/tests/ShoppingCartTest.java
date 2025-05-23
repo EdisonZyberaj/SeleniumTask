@@ -11,7 +11,7 @@ public class ShoppingCartTest extends BaseTest {
     @BeforeMethod
     public void setupTest() {
         navigateTo("https://ecommerce.tealiumdemo.com/");
-        homePage.navigateToLogin().login("edisonzyberaj@gmail.com", "Edi12345");
+        homePage.navigateToLogin().login("edisonzyberaj1@gmail.com", "Edi12345");
         Assert.assertTrue(new SignInPage(driver).isLoginSuccessful(), "Failed to login!");
 
         ProductListingPage productListingPage = homePage.navigateToWomenCategory();
@@ -21,7 +21,7 @@ public class ShoppingCartTest extends BaseTest {
         driver.navigate().back();
         productListingPage = homePage.navigateToWomenCategory();
         productListingPage.sortByPrice();
-        productListingPage.addProductToWishlist(1);
+        productListingPage.addProductToWishlist(2);
 
         WishlistPage wishlistPage = homePage.navigateToWishlist();
         Assert.assertTrue(wishlistPage.isOnWishlistPage(), "Not on wishlist page");
@@ -37,23 +37,15 @@ public class ShoppingCartTest extends BaseTest {
     public void testEmptyShoppingCart() {
         ShoppingCartPage cartPage = homePage.navigateToCart();
 
-        int initialCount = cartPage.getCartItemCount();
-        System.out.println("Initial cart count: " + initialCount);
-
-        while (cartPage.getCartItemCount() > 0) {
-            int currentCount = cartPage.getCartItemCount();
-            System.out.println("Current cart count: " + currentCount);
-
+        while (cartPage.getCartRowCount() > 0) {
+            int currentCount = cartPage.getCartRowCount();
             cartPage.removeFirstItem();
-
             if (currentCount > 1) {
-                int newCount = cartPage.getCartItemCount();
+                int newCount = cartPage.getCartRowCount();
                 Assert.assertEquals(newCount, currentCount - 1,
-                        "Cart count should decrease by 1 after deletion");
-                System.out.println("Cart count after deletion: " + newCount);
+                        "item should be removed from cart");
             }
         }
         Assert.assertTrue(cartPage.isCartEmpty(), "Cart should be empty with message displayed");
-        System.out.println("Successfully verified empty cart message: " + cartPage.getEmptyCartMessage());
     }
 }

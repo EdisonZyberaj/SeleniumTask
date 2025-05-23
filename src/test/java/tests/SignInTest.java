@@ -1,9 +1,11 @@
 package tests;
 
+import org.testng.annotations.Listeners;
 import pages.SignInPage;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+@Listeners(utils.ExtentReportManager.class)
 public class SignInTest extends BaseTest {
 
     @Test(priority = 1)

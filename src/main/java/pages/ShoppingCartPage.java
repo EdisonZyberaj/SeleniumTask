@@ -1,5 +1,6 @@
 package pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -64,7 +65,7 @@ public class ShoppingCartPage extends BasePage {
                 PageFactory.initElements(driver, this);
             }
         } catch (Exception e) {
-            System.err.println("Error updating quantity: " + e.getMessage());
+            System.err.println("Error updating quantity: " );
         }
     }
 
@@ -74,7 +75,7 @@ public class ShoppingCartPage extends BasePage {
             String totalText = grandTotalPrice.getText().replace("$", "").replace(",", "").trim();
             return Double.parseDouble(totalText);
         } catch (Exception e) {
-            System.err.println("Error getting grand total: " + e.getMessage());
+            System.err.println("Error getting grand total: " );
             return 0.0;
         }
     }
@@ -88,7 +89,7 @@ public class ShoppingCartPage extends BasePage {
             }
             return total;
         } catch (Exception e) {
-            System.err.println("Error calculating total: " + e.getMessage());
+            System.err.println("Error calculating total: ");
             return 0.0;
         }
     }
@@ -105,14 +106,11 @@ public class ShoppingCartPage extends BasePage {
             PageFactory.initElements(driver, this);
             wait.until(ExpectedConditions.visibilityOf(cartCountElement));
             String countText = cartCountElement.getText().trim();
-
-            if (countText.isEmpty()) {
+            if (countText.isEmpty() || countText.equalsIgnoreCase("Cart")) {
                 return 0;
             }
-
             return Integer.parseInt(countText);
         } catch (Exception e) {
-            System.err.println("Error getting cart count: " + e.getMessage());
             return 0;
         }
     }
@@ -128,7 +126,7 @@ public class ShoppingCartPage extends BasePage {
                 PageFactory.initElements(driver, this);
             }
         } catch (Exception e) {
-            System.err.println("Error removing item from cart: " + e.getMessage());
+            System.err.println("Error removing item from cart: ");
         }
         return this;
     }
@@ -141,12 +139,11 @@ public class ShoppingCartPage extends BasePage {
             return false;
         }
     }
-    public String getEmptyCartMessage() {
+    public int getCartRowCount() {
         try {
-            PageFactory.initElements(driver, this);
-            return emptyCartMessage.getText().trim();
+            return driver.findElements(By.cssSelector("#shopping-cart-table tbody tr")).size();
         } catch (Exception e) {
-            return "";
+            return 0;
         }
     }
 

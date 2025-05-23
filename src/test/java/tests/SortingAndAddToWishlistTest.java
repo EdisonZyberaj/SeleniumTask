@@ -1,11 +1,13 @@
 package tests;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pages.ProductListingPage;
 import pages.SignInPage;
 import utils.TealiumMomentsPopup;
 
+@Listeners(utils.ExtentReportManager.class)
 public class SortingAndAddToWishlistTest extends BaseTest {
 
     @BeforeMethod
