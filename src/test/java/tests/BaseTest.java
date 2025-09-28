@@ -1,5 +1,6 @@
 package tests;
 
+import io.github.bonigarcia.wdm.WebDriverManager;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import pages.BasePage;
@@ -11,26 +12,20 @@ import pages.HomePage;
 import utils.ConsentPopup;
 import utils.TakeFailScreenshot;
 
+
 public class BaseTest {
     protected WebDriver driver;
     protected BasePage basePage;
     protected ConsentPopup consentPopup;
     protected HomePage homePage;
 
+
     @BeforeClass
     public void setUp() {
-        System.setProperty("webdriver.chrome.driver", "src/main/resources/chromedriver.exe");
+        WebDriverManager.chromedriver().setup();
         driver = new ChromeDriver();
         driver.manage().window().maximize();
-        homePage = new HomePage(driver);
     }
-//
-//    @BeforeClass
-//    public void setUp() {
-//        WebDriverManager.chromedriver().setup();
-//        driver = new ChromeDriver();
-//        driver.manage().window().maximize();
-//    }
 
     protected void navigateTo(String url) {
         driver.get(url);

@@ -5,42 +5,45 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import utils.JavaScriptUtils;
 
 public class RegisterPage extends BasePage {
+
     JavaScriptUtils javaScriptUtils;
 
-    @FindBy(id = "firstname")
+    @FindBy(id = "name")
     private WebElement firstNameField;
 
-    @FindBy(id = "middlename")
-    private WebElement middleNameField;
-
-    @FindBy(id = "lastname")
+    @FindBy(id = "lastName")
     private WebElement lastNameField;
 
-    @FindBy(id = "email_address")
-    private WebElement emailAddressField;
+    @FindBy(id = "email")
+    private WebElement emailField;
 
     @FindBy(id = "password")
     private WebElement passwordField;
 
-    @FindBy(id = "confirmation")
+    @FindBy(id = "confirmPassword")
     private WebElement confirmPasswordField;
 
-    @FindBy(id = "is_subscribed")
-    private WebElement isSubscribedCheckbox;
+    @FindBy(id = "role")
+    private WebElement roleDropdown;
 
-    @FindBy(xpath = "//input[@title='Remember Me']")
-    private WebElement rememberMeCheckbox;
+    @FindBy(xpath = "//button[@type='submit']")
+    private WebElement createAccountButton;
 
-    @FindBy(xpath = "//button[@title='Register']")
-    private WebElement registerButton;
+    @FindBy(xpath = "//div[contains(@class, 'bg-red-50')]")
+    private WebElement errorMessage;
 
-    @FindBy(xpath = "//span[normalize-space()='Thank you for registering with Tealium Ecommerce.']")
-    private WebElement confirmationMessage;
+    @FindBy(xpath = "//a[contains(text(), 'Sign in')]")
+    private WebElement signInLink;
 
+    @FindBy(xpath = "//button[contains(text(), 'Google')]")
+    private WebElement googleButton;
 
+    @FindBy(xpath = "//button[contains(text(), 'GitHub')]")
+    private WebElement githubButton;
 
     public RegisterPage(WebDriver driver) {
         super(driver);
@@ -48,89 +51,109 @@ public class RegisterPage extends BasePage {
         javaScriptUtils = new JavaScriptUtils(driver);
     }
 
-    private void enterFirstName(String firstName) {
+    public void enterFirstName(String firstName) {
+        wait.until(ExpectedConditions.elementToBeClickable(firstNameField));
         firstNameField.clear();
         firstNameField.sendKeys(firstName);
     }
 
-    private void enterMiddleName(String middleName) {
-        middleNameField.clear();
-        middleNameField.sendKeys(middleName);
-    }
-
-    private void enterLastName(String lastName) {
+    public void enterLastName(String lastName) {
+        wait.until(ExpectedConditions.elementToBeClickable(lastNameField));
         lastNameField.clear();
         lastNameField.sendKeys(lastName);
     }
 
-    private void enterEmailAddress(String email) {
-        emailAddressField.clear();
-        emailAddressField.sendKeys(email);
+    public void enterEmail(String email) {
+        wait.until(ExpectedConditions.elementToBeClickable(emailField));
+        emailField.clear();
+        emailField.sendKeys(email);
     }
 
-    private void enterPassword(String password) {
+    public void enterPassword(String password) {
+        wait.until(ExpectedConditions.elementToBeClickable(passwordField));
         passwordField.clear();
         passwordField.sendKeys(password);
     }
 
-    private void enterConfirmPassword(String confirmPassword) {
+    public void enterConfirmPassword(String confirmPassword) {
+        wait.until(ExpectedConditions.elementToBeClickable(confirmPasswordField));
         confirmPasswordField.clear();
         confirmPasswordField.sendKeys(confirmPassword);
     }
 
-    private void checkSubscribe(boolean subscribe) {
-        if (subscribe && !isSubscribedCheckbox.isSelected()) {
-            try {
-                javaScriptUtils.scrollToElement(isSubscribedCheckbox);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-            click(isSubscribedCheckbox);
-        } else if (!subscribe && isSubscribedCheckbox.isSelected()) {
-            click(isSubscribedCheckbox);
-        }
+    public void selectRole(String role) {
+        wait.until(ExpectedConditions.elementToBeClickable(roleDropdown));
+        Select roleSelect = new Select(roleDropdown);
+        roleSelect.selectByValue(role);
     }
 
-    private void checkRememberMe(boolean rememberMe) {
-        if (rememberMe && !rememberMeCheckbox.isSelected()) {
-            click(rememberMeCheckbox);
-        } else if (!rememberMe && rememberMeCheckbox.isSelected()) {
-            click(rememberMeCheckbox);
-        }
-    }
-
-    public void clickRegister() {
+    public void clickCreateAccount() {
         try {
-            javaScriptUtils.scrollToElement(registerButton);
+            javaScriptUtils.scrollToElement(createAccountButton);
+            wait.until(ExpectedConditions.elementToBeClickable(createAccountButton));
+            click(createAccountButton);
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to click Create Account button", e);
         }
-        click(registerButton);
+    }
+
+    public void clickSignInLink() {
+        wait.until(ExpectedConditions.elementToBeClickable(signInLink));
+        click(signInLink);
     }
 
     public boolean isRegistrationSuccessful() {
         try {
-            return waitForElementToBeVisible(confirmationMessage).isDisplayed();
+            // Wait for redirect to login page after successful registration
+            wait.until(ExpectedConditions.urlContains("/login"));
+            return driver.getCurrentUrl().contains("/login");
         } catch (Exception e) {
             return false;
         }
     }
 
-    public boolean isPageLoaded() {
-        return wait.until(ExpectedConditions.titleContains("Create New Customer Account"));
+    public boolean isErrorMessageDisplayed() {
+        try {
+            wait.until(ExpectedConditions.visibilityOf(errorMessage));
+            return errorMessage.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
+    public String getErrorMessage() {
+        try {
+            wait.until(ExpectedConditions.visibilityOf(errorMessage));
+            return errorMessage.getText();
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
-    public void fillRegistrationForm(String firstName, String middleName, String lastName,
-                                     String email, String password, String confirmPassword,
-                                     boolean subscribe, boolean rememberMe) {
+    public boolean isPageLoaded() {
+        try {
+            return wait.until(ExpectedConditions.titleContains("Create")) ||
+                    wait.until(ExpectedConditions.urlContains("/register"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public void fillRegistrationForm(String firstName, String lastName,
+                                     String email, String password,
+                                     String confirmPassword, String role) {
         enterFirstName(firstName);
-        enterMiddleName(middleName);
         enterLastName(lastName);
-        enterEmailAddress(email);
+        enterEmail(email);
         enterPassword(password);
         enterConfirmPassword(confirmPassword);
-        checkSubscribe(subscribe);
-        checkRememberMe(rememberMe);
+        selectRole(role);
+    }
+
+    public void completeRegistration(String firstName, String lastName,
+                                     String email, String password,
+                                     String confirmPassword, String role) {
+        fillRegistrationForm(firstName, lastName, email, password, confirmPassword, role);
+        clickCreateAccount();
     }
 }

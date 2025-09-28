@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/dell/Projects/WebProjects/scrumhub/**)",
+      "Bash(mvn test:*)",
+      "Bash(java:*)",
+      "Bash(javac:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
